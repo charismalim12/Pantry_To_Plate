@@ -30,11 +30,27 @@ def find_recipe_matches(user_ingredients, recipes, ingredients, recipe_ingredien
     }
 
     # Ignore ingredients that are not in our database.
-    pantry_ids = {
-        ingredient_lookup[item]
-        for item in pantry
-        if item in ingredient_lookup
+        # Common names that can refer to ingredients in our database
+    ingredient_aliases = {
+        "chicken": ["chicken breast", "chicken thigh"],
+        "salmon": ["salmon fillet"],
+        "rice": ["cooked rice", "brown rice"],
+        "sugar": ["brown sugar"],
+        "pepper": ["black pepper", "bell pepper"],
+        "pasta": ["spaghetti", "penne pasta"],
     }
+
+    pantry_ids = set()
+
+    for item in pantry:
+        # Check for an exact ingredient match
+        if item in ingredient_lookup:
+            pantry_ids.add(ingredient_lookup[item])
+
+        # Check for common alternative names
+        for alias in ingredient_aliases.get(item, []):
+            if alias in ingredient_lookup:
+                pantry_ids.add(ingredient_lookup[alias])
 
     if not pantry_ids:
         return []
@@ -65,6 +81,7 @@ def find_recipe_matches(user_ingredients, recipes, ingredients, recipe_ingredien
 
         # Find ingredients the user already has.
         matched_ids = required_ids.intersection(pantry_ids)
+
 
         # Find ingredients the user is missing.
         missing_ids = required_ids - pantry_ids
