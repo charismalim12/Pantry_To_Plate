@@ -1,57 +1,52 @@
-Pantry to Plate
+# Pantry to Plate
 
-Project Overview
+## Project Overview
 
-Pantry to Plate is a Python-based recipe recommendation application designed to help users find meals using ingredients they already have available.
+Pantry to Plate is a Python-based recipe recommendation application designed to help users make meals using ingredients they already have available.
 
-Users can enter ingredients from their pantry, and the application will recommend recipes based on ingredient matches. Recipes will be ranked by match percentage, allowing users to discover meals they can prepare immediately or with only a few additional ingredients.
+Users can enter ingredients from their pantry, and the application recommends recipes based on how closely the available ingredients match each recipe. Recipes are ranked by match percentage, helping users find meals they can prepare right away or with only a few additional ingredients.
 
-Project Objectives
+## Project Goals
 
-Help users make use of ingredients they already have and reduce waste.
+- Help users make better use of ingredients they already have.
+- Reduce food waste by encouraging users to cook with available ingredients.
+- Recommend recipes based on pantry ingredients.
+- Calculate recipe match percentages.
+- Identify ingredients that are missing from each recipe.
+- Support convenient and budget-conscious meal planning.
 
-Provide recipe recommendations based on available ingredients.
+## Features
 
-Calculate recipe match percentages.
+- **Ingredient input:** Add ingredients to a pantry list.
+- **Ingredient management:** Prevent duplicate or blank entries and remove ingredients from the list.
+- **Recipe matching:** Compare pantry ingredients against recipe requirements.
+- **Match percentages:** Rank recipes based on the percentage of ingredients available.
+- **Missing ingredients:** Show which ingredients are still needed.
+- **Recipe details:** Display cooking time, difficulty, servings, and instructions.
+- **Graphical interface:** Use a simple desktop interface built with Tkinter.
 
-Identify missing ingredients for each recommended recipe.
+## Technologies
 
-Support more convenient and budget-conscious meal planning.
+- Python
+- Pandas
+- Tkinter
+- Git and GitHub
 
-Technologies
+The application currently uses local CSV files to store recipe and ingredient data. Snowflake integration is not currently implemented.
 
-Python
-
-Pandas
-
-Tkinter (GUI)
-
-Snowflake (database)
-
-Git and GitHub
-
-Dataset
+## Dataset
 
 The project uses three CSV datasets:
 
-File
+| File | Description |
+|---|---|
+| `recipes.csv` | Stores recipe details, cuisine, cooking time, servings, difficulty, and instructions. |
+| `ingredients_master.csv` | Stores the master list of ingredients and their categories. |
+| `recipe_ingredients.csv` | Connects recipes to their required ingredients, quantities, and units. |
 
-Description
+## Project Structure
 
-recipes.csv
-
-Stores recipe details, cuisine, cooking time, servings, and instructions.
-
-ingredients_master.csv
-
-Stores the master list of ingredients and their categories.
-
-recipe_ingredients.csv
-
-Connects recipes to their required ingredients, quantities, and units.
-
-Project Structure
-
+```text
 Pantry_To_Plate/
 │
 ├── data/
@@ -59,36 +54,79 @@ Pantry_To_Plate/
 │   ├── ingredients_master.csv
 │   └── recipe_ingredients.csv
 │
+├── tests/
+│   └── test_recipe_matcher.py
+│
 ├── main.py
+├── interface.py
+├── recipe_matcher.py
+├── data_loader.py
 ├── check_data.py
 ├── requirements.txt
 ├── README.md
 └── .gitignore
+```
 
-Installation
+## Installation
 
-Clone the repository:
+1. Clone the repository:
 
-git clone https://github.com/charismalim12/Pantry_To_Plate.git
+   ```bash
+   git clone https://github.com/charismalim12/Pantry_To_Plate.git
+   ```
 
-Navigate to the project folder:
+2. Navigate to the project folder:
 
-cd Pantry_To_Plate
+   ```bash
+   cd Pantry_To_Plate
+   ```
 
-Install the required packages:
+3. Install the required packages:
 
-pip install -r requirements.txt
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-Running the Application
+## Running the Application
 
-Run the main Python file:
+Start the application from the project folder:
 
+```bash
 python3 main.py
+```
 
-Project Status
+Enter ingredients you have available, add them to your pantry list, and select the option to find recipe matches.
 
-Currently in development. Future development includes recipe-matching functionality, Snowflake database integration, and a graphical user interface.
+## Running Tests
 
-Author
+Run the automated tests from the project folder:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+The tests cover recipe matching, missing ingredients, empty pantry input, and unknown ingredients.
+
+## Current Project Status
+
+Pantry to Plate is currently in development. The core recipe-matching functionality and desktop interface have been implemented.
+
+Future improvements may include:
+- Expanding the recipe database.
+- Improving ingredient matching and substitutions.
+- Adding more filtering and sorting options.
+- Exploring database integration.
+
+## Limitations
+
+- Recipe recommendations are limited to the recipes included in the local datasets.
+- Ingredient matching currently relies on ingredient names and a set of common alternative names.
+- The application does not currently include nutritional analysis or personalized dietary recommendations.
+
+## AI Use Statement
+
+AI tools were used as a learning and development aid during this project, including help with understanding Python concepts, debugging, improving code, and organizing project documentation. The project was developed and tested by the author, who reviewed and incorporated the suggestions.
+
+## Author
 
 Charisma Lim
