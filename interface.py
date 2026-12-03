@@ -2,22 +2,43 @@
 import tkinter as tk
 from tkinter import messagebox
 
-# Pantry to Plate color palette
+from data_loader import load_data
+from recipe_matcher import find_recipe_matches
+
+
+# --------------------------------------------------
+# PANTRY TO PLATE — COLOR PALETTE
+# --------------------------------------------------
+
 LAVENDER = "#E9DDF7"
+LIGHT_LAVENDER = "#F5EFFB"
 BLUSH = "#F7E4EC"
 CREAM = "#FFF9F2"
 SAGE = "#A8B99C"
 PLUM = "#62536F"
+DARK_PLUM = "#45364F"
 WHITE = "#FFFFFF"
+MUTED = "#93869C"
 
-from data_loader import load_data
-from recipe_matcher import find_recipe_matches
 
-# Store the ingredients entered by the user.
+# --------------------------------------------------
+# PANTRY DATA
+# --------------------------------------------------
+
 pantry_ingredients = []
 
 
-def add_ingredient():
+# --------------------------------------------------
+# INGREDIENT FUNCTIONS
+# --------------------------------------------------
+
+def update_ingredient_count():
+    ingredient_count.config(
+        text=f"{len(pantry_ingredients)} ingredients in your pantry"
+    )
+
+
+def add_ingredient(event=None):
     ingredient = ingredient_entry.get().strip()
 
     if not ingredient:
@@ -27,17 +48,22 @@ def add_ingredient():
         )
         return
 
-    if ingredient.lower() in [item.lower() for item in pantry_ingredients]:
+    if ingredient.lower() in [
+        item.lower() for item in pantry_ingredients
+    ]:
         messagebox.showwarning(
             "Duplicate Ingredient",
-            "That ingredient is already in your list."
+            "That ingredient is already in your pantry."
         )
         return
 
     pantry_ingredients.append(ingredient)
-    ingredient_listbox.insert(tk.END, ingredient)
+    ingredient_listbox.insert(tk.END, f"  {ingredient}")
 
     ingredient_entry.delete(0, tk.END)
+    ingredient_entry.focus_set()
+
+    update_ingredient_count()
 
 
 def remove_ingredient():
@@ -51,23 +77,39 @@ def remove_ingredient():
         return
 
     index = selected[0]
+
     ingredient_listbox.delete(index)
     pantry_ingredients.pop(index)
 
+    update_ingredient_count()
+
+
+def clear_pantry():
+    if not pantry_ingredients:
+        return
+
+    pantry_ingredients.clear()
+    ingredient_listbox.delete(0, tk.END)
+
+    update_ingredient_count()
+    ingredient_entry.focus_set()
+
+
+# --------------------------------------------------
+# RECIPE RESULTS
+# --------------------------------------------------
 
 def find_recipes():
     if not pantry_ingredients:
         messagebox.showwarning(
             "Empty Pantry",
-            "Please add at least one ingredient first."
+            "Add some ingredients before finding recipes."
         )
         return
 
     try:
-        # Load the recipe database.
         recipes, ingredients, recipe_ingredients = load_data()
 
-        # Find recipes that match the pantry ingredients.
         results = find_recipe_matches(
             pantry_ingredients,
             recipes,
@@ -82,46 +124,75 @@ def find_recipes():
             )
             return
 
-        # Create a separate window for recipe results.
         results_window = tk.Toplevel(root)
         results_window.title("Your Recipe Matches")
-        results_window.geometry("650x650")
+        results_window.geometry("760x720")
+        results_window.minsize(550, 500)
         results_window.configure(bg=CREAM)
 
-        # Add a heading.
-        tk.Label(
+        # Results heading
+        header = tk.Frame(
             results_window,
-            text="Your Recipe Matches",
-            font=("Arial", 20, "bold"),
-            bg=CREAM,
-            fg=PLUM
-        ).pack(pady=15)
+            bg=LAVENDER,
+            padx=25,
+            pady=20
+        )
+        header.pack(fill="x")
 
-        # Create a scrollable results area.
+        tk.Label(
+            header,
+            text="Your Recipe Matches",
+            font=("Arial", 23, "bold"),
+            bg=LAVENDER,
+            fg=DARK_PLUM
+        ).pack(anchor="w")
+
+        tk.Label(
+            header,
+            text=f"We found {len(results)} recipes for your pantry.",
+            font=("Arial", 11),
+            bg=LAVENDER,
+            fg=PLUM
+        ).pack(anchor="w", pady=(5, 0))
+
+        # Scrollable results area
+        content = tk.Frame(results_window, bg=CREAM)
+        content.pack(fill="both", expand=True, padx=15, pady=15)
+
         canvas = tk.Canvas(
-            results_window,
+            content,
             bg=CREAM,
             highlightthickness=0
         )
+
         scrollbar = tk.Scrollbar(
-            results_window,
+            content,
             orient="vertical",
             command=canvas.yview
         )
 
         results_frame = tk.Frame(canvas, bg=CREAM)
 
-        results_frame.bind(
-            "<Configure>",
-            lambda event: canvas.configure(
-                scrollregion=canvas.bbox("all")
-            )
-        )
-
-        canvas.create_window(
+        window_id = canvas.create_window(
             (0, 0),
             window=results_frame,
             anchor="nw"
+        )
+
+        def update_scroll_region(event=None):
+            canvas.configure(scrollregion=canvas.bbox("all"))
+
+        def resize_results_frame(event):
+            canvas.itemconfigure(window_id, width=event.width)
+
+        results_frame.bind(
+            "<Configure>",
+            update_scroll_region
+        )
+
+        canvas.bind(
+            "<Configure>",
+            resize_results_frame
         )
 
         canvas.configure(yscrollcommand=scrollbar.set)
@@ -129,43 +200,55 @@ def find_recipes():
         canvas.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
 
-        # Display each recipe as its own card.
+        # Recipe cards
+        for recipe in results[:10]:
 
-
-        # Display each recipe as its own card.
-        for recipe in results[:5]:
-            card = tk.LabelFrame(
+            card = tk.Frame(
                 results_frame,
-                text=recipe["recipe_name"],
-                font=("Arial", 13, "bold"),
-                padx=15,
-                pady=10,
                 bg=WHITE,
-                fg=PLUM,
-                relief="groove",
-                bd=2
+                padx=20,
+                pady=18,
+                highlightbackground=LAVENDER,
+                highlightthickness=2
             )
-            card.pack(fill="x", padx=15, pady=10)
+            card.pack(fill="x", padx=5, pady=9)
 
             tk.Label(
                 card,
-                text=f"Match: {recipe['match_percentage']}%",
-                font=("Arial", 12, "bold"),
+                text=recipe["recipe_name"],
+                font=("Arial", 15, "bold"),
                 bg=WHITE,
-                fg=PLUM
+                fg=DARK_PLUM,
+                wraplength=620,
+                justify="left"
             ).pack(anchor="w")
 
-            tk.Label(
-                card,
-                text=f"Cooking time: {recipe['cooking_time_minutes']} minutes",
-                bg=WHITE,
-                fg=PLUM
-            ).pack(anchor="w", pady=5)
+            match_row = tk.Frame(card, bg=WHITE)
+            match_row.pack(fill="x", pady=(10, 12))
 
             tk.Label(
+                match_row,
+                text=f"{recipe['match_percentage']}% MATCH",
+                font=("Arial", 11, "bold"),
+                bg=LIGHT_LAVENDER,
+                fg=PLUM,
+                padx=10,
+                pady=5
+            ).pack(side="left")
+
+            tk.Label(
+                match_row,
+                text=f"  {recipe['cooking_time_minutes']} minutes",
+                font=("Arial", 10),
+                bg=WHITE,
+                fg=MUTED
+            ).pack(side="left", padx=8)
+
+            # Ingredients available
+            tk.Label(
                 card,
-                text="You have:",
-                font=("Arial", 10, "bold"),
+                text="YOU ALREADY HAVE",
+                font=("Arial", 9, "bold"),
                 bg=WHITE,
                 fg=PLUM
             ).pack(anchor="w")
@@ -173,170 +256,288 @@ def find_recipes():
             tk.Label(
                 card,
                 text=", ".join(recipe["matched_ingredients"]) or "None",
-                wraplength=550,
-                justify="left",
+                font=("Arial", 10),
                 bg=WHITE,
-                fg=PLUM
+                fg=DARK_PLUM,
+                wraplength=620,
+                justify="left"
+            ).pack(anchor="w", pady=(4, 10))
+
+            # Missing ingredients
+            tk.Label(
+                card,
+                text="STILL NEEDED",
+                font=("Arial", 9, "bold"),
+                bg=WHITE,
+                fg="#987080"
             ).pack(anchor="w")
 
             tk.Label(
                 card,
-                text="Still need:",
-                font=("Arial", 10, "bold"),
+                text=", ".join(recipe["missing_ingredients"]) or "Nothing! You have everything.",
+                font=("Arial", 10),
                 bg=WHITE,
-                fg=PLUM
-            ).pack(anchor="w", pady=(8, 0))
+                fg=DARK_PLUM,
+                wraplength=620,
+                justify="left"
+            ).pack(anchor="w", pady=(4, 10))
 
+            # Cooking instructions
             tk.Label(
                 card,
-                text=", ".join(recipe["missing_ingredients"]) or "None",
-                wraplength=550,
-                justify="left",
+                text="HOW TO MAKE IT",
+                font=("Arial", 9, "bold"),
                 bg=WHITE,
                 fg=PLUM
             ).pack(anchor="w")
-
-            tk.Label(
-                card,
-                text="Instructions:",
-                font=("Arial", 10, "bold"),
-                bg=WHITE,
-                fg=PLUM
-            ).pack(anchor="w", pady=(8, 0))
 
             tk.Label(
                 card,
                 text=recipe["instructions"],
-                wraplength=550,
-                justify="left",
+                font=("Arial", 10),
                 bg=WHITE,
-                fg=PLUM
-            ).pack(anchor="w")
+                fg=DARK_PLUM,
+                wraplength=620,
+                justify="left",
+                anchor="w"
+            ).pack(anchor="w", pady=(4, 0))
 
-        # Add a close button after all recipe cards.
+        # Close button
         tk.Button(
             results_window,
-            text="Close",
-            command=results_window.destroy
-        ).pack(pady=10)
+            text="Back to My Pantry",
+            command=results_window.destroy,
+            bg=PLUM,
+            fg=WHITE,
+            activebackground=DARK_PLUM,
+            activeforeground=WHITE,
+            relief="flat",
+            font=("Arial", 11, "bold"),
+            padx=20,
+            pady=9,
+            cursor="hand2"
+        ).pack(pady=(0, 15))
 
     except Exception as error:
         messagebox.showerror(
-            "Error",
-            f"Something went wrong:\n{error}"
+            "Something Went Wrong",
+            f"Unable to find recipes:\n{error}"
         )
 
-# Create the main application window.
+
+# --------------------------------------------------
+# MAIN APPLICATION WINDOW
+# --------------------------------------------------
+
 root = tk.Tk()
+
 root.title("Pantry to Plate")
-root.geometry("500x500")
+root.geometry("580x690")
+root.minsize(480, 600)
 root.configure(bg=CREAM)
 
 
-# Add the application heading.
-heading = tk.Label(
+# Welcome header
+header = tk.Frame(
     root,
+    bg=LAVENDER,
+    padx=25,
+    pady=22
+)
+header.pack(fill="x")
+
+tk.Label(
+    header,
     text="Pantry to Plate",
-    font=("Arial", 22, "bold"),
-    bg=CREAM,
+    font=("Arial", 27, "bold"),
+    bg=LAVENDER,
+    fg=DARK_PLUM
+).pack(anchor="w")
+
+tk.Label(
+    header,
+    text="A little inspiration for what's in your kitchen.",
+    font=("Arial", 11),
+    bg=LAVENDER,
     fg=PLUM
-)
-heading.pack(pady=15)
+).pack(anchor="w", pady=(5, 0))
 
 
-# Add instructions.
-instructions = tk.Label(
+# Main content
+main_frame = tk.Frame(
     root,
-    text="Enter the ingredients you currently have:",
     bg=CREAM,
-    fg=PLUM,
-    font=("Arial", 11)
+    padx=28,
+    pady=20
 )
-instructions.pack()
+main_frame.pack(fill="both", expand=True)
 
 
-# Create the ingredient entry field.
+# Section heading
+tk.Label(
+    main_frame,
+    text="What's in your pantry today?",
+    font=("Arial", 17, "bold"),
+    bg=CREAM,
+    fg=DARK_PLUM
+).pack(anchor="w")
+
+tk.Label(
+    main_frame,
+    text="Add the ingredients you already have. We'll find recipes for you.",
+    font=("Arial", 10),
+    bg=CREAM,
+    fg=MUTED,
+    wraplength=480,
+    justify="left"
+).pack(anchor="w", pady=(5, 15))
+
+
+# Ingredient entry
+entry_row = tk.Frame(main_frame, bg=CREAM)
+entry_row.pack(fill="x")
+
 ingredient_entry = tk.Entry(
-    root,
-    width=35,
-    bg=BLUSH,
-    fg=PLUM,
+    entry_row,
+    bg=WHITE,
+    fg=DARK_PLUM,
     insertbackground=PLUM,
     relief="flat",
     highlightthickness=2,
     highlightbackground=LAVENDER,
     highlightcolor=PLUM,
-    font=("Arial", 11)
+    font=("Arial", 12)
 )
-ingredient_entry.pack(pady=10)
+ingredient_entry.pack(
+    side="left",
+    fill="x",
+    expand=True,
+    ipady=10,
+    padx=(0, 8)
+)
+
+ingredient_entry.bind("<Return>", add_ingredient)
 
 
-# Add the Add Ingredient button.
-add_button = tk.Button(
-    root,
-    text="Add Ingredient",
+# Add button
+tk.Button(
+    entry_row,
+    text="+ Add",
     command=add_ingredient,
-    bg=LAVENDER,
-    fg=PLUM,
-    activebackground=BLUSH,
-    activeforeground=PLUM,
+    bg=PLUM,
+    fg=WHITE,
+    activebackground=DARK_PLUM,
+    activeforeground=WHITE,
     relief="flat",
     font=("Arial", 10, "bold"),
-    padx=12,
-    pady=5
+    padx=14,
+    pady=9,
+    cursor="hand2"
+).pack(side="right")
+
+
+# Ingredient counter
+ingredient_count = tk.Label(
+    main_frame,
+    text="0 ingredients in your pantry",
+    font=("Arial", 10, "bold"),
+    bg=CREAM,
+    fg=PLUM
 )
-add_button.pack(pady=5)
+ingredient_count.pack(anchor="w", pady=(18, 8))
 
 
-# Display the user's ingredients.
-ingredient_listbox = tk.Listbox(
-    root,
-    width=40,
-    height=10,
+# Ingredient list
+list_frame = tk.Frame(
+    main_frame,
     bg=WHITE,
-    fg=PLUM,
-    selectbackground=LAVENDER,
-    selectforeground=PLUM,
-    relief="flat",
-    font=("Arial", 11)
+    highlightbackground=LAVENDER,
+    highlightthickness=2
 )
-ingredient_listbox.pack(pady=10)
+list_frame.pack(fill="both", expand=True)
+
+ingredient_listbox = tk.Listbox(
+    list_frame,
+    bg=WHITE,
+    fg=DARK_PLUM,
+    selectbackground=LAVENDER,
+    selectforeground=DARK_PLUM,
+    relief="flat",
+    borderwidth=0,
+    font=("Arial", 12),
+    activestyle="none"
+)
+ingredient_listbox.pack(
+    fill="both",
+    expand=True,
+    padx=8,
+    pady=8
+)
 
 
-# Add the Remove Ingredient button.
-remove_button = tk.Button(
-    root,
-    text="Remove Selected Ingredient",
+# Pantry management buttons
+management_row = tk.Frame(main_frame, bg=CREAM)
+management_row.pack(fill="x", pady=12)
+
+tk.Button(
+    management_row,
+    text="Remove Selected",
     command=remove_ingredient,
     bg=BLUSH,
     fg=PLUM,
     activebackground=LAVENDER,
     activeforeground=PLUM,
     relief="flat",
-    font=("Arial", 10),
+    font=("Arial", 9, "bold"),
     padx=12,
-    pady=5
-)
-remove_button.pack(pady=5)
+    pady=8,
+    cursor="hand2"
+).pack(side="left")
 
-
-# Add the Find Recipes button.
-find_button = tk.Button(
-    root,
-    text="Find Recipes",
-    command=find_recipes,
-    bg=SAGE,
+tk.Button(
+    management_row,
+    text="Clear Pantry",
+    command=clear_pantry,
+    bg=LIGHT_LAVENDER,
     fg=PLUM,
-    activebackground=LAVENDER,
+    activebackground=BLUSH,
     activeforeground=PLUM,
     relief="flat",
-    font=("Arial", 11, "bold"),
-    padx=18,
-    pady=7
-)
-find_button.pack(pady=15)
+    font=("Arial", 9),
+    padx=12,
+    pady=8,
+    cursor="hand2"
+).pack(side="right")
 
 
-# Start the application.
+# Find recipes button
+tk.Button(
+    main_frame,
+    text="Find My Recipes",
+    command=find_recipes,
+    bg=SAGE,
+    fg=DARK_PLUM,
+    activebackground=LAVENDER,
+    activeforeground=DARK_PLUM,
+    relief="flat",
+    font=("Arial", 13, "bold"),
+    padx=25,
+    pady=12,
+    cursor="hand2"
+).pack(fill="x", pady=(5, 12))
+
+
+# Footer
+tk.Label(
+    root,
+    text="Made with love • Pantry to Plate",
+    font=("Arial", 9),
+    bg=CREAM,
+    fg=MUTED
+).pack(pady=(0, 12))
+
+
+# Start application
 if __name__ == "__main__":
+    ingredient_entry.focus_set()
     root.mainloop()
