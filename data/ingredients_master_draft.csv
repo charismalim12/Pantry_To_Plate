@@ -1,0 +1,176 @@
+ingredient_id,ingredient_name,category
+1,chicken breast,Protein
+2,chicken thigh,Protein
+3,ground beef,Protein
+4,beef sirloin,Protein
+5,ground turkey,Protein
+6,turkey sausage,Protein
+7,shrimp,Protein
+8,salmon fillet,Protein
+9,tuna,Protein
+10,egg,Protein
+11,black beans,Protein
+12,kidney beans,Protein
+13,chickpeas,Protein
+14,tofu,Protein
+15,mozzarella cheese,Dairy
+16,cheddar cheese,Dairy
+17,parmesan cheese,Dairy
+18,feta cheese,Dairy
+19,greek yogurt,Dairy
+20,milk,Dairy
+21,butter,Dairy
+22,olive oil,Pantry
+23,sesame oil,Pantry
+24,soy sauce,Pantry
+25,fish sauce,Pantry
+26,coconut milk,Pantry
+27,marinara sauce,Pantry
+28,tomato paste,Pantry
+29,diced tomatoes,Pantry
+30,chicken broth,Pantry
+31,vegetable broth,Pantry
+32,rice vinegar,Pantry
+33,peanut butter,Pantry
+34,honey,Pantry
+35,brown sugar,Pantry
+36,flour,Pantry
+37,breadcrumbs,Pantry
+38,spaghetti,Grain
+39,penne pasta,Grain
+40,rice noodles,Grain
+41,egg noodles,Grain
+42,cooked rice,Grain
+43,brown rice,Grain
+44,quinoa,Grain
+45,flour tortilla,Grain
+46,corn tortilla,Grain
+47,bread,Grain
+48,hamburger bun,Grain
+49,lettuce,Vegetable
+50,spinach,Vegetable
+51,kale,Vegetable
+52,broccoli,Vegetable
+53,cauliflower,Vegetable
+54,carrot,Vegetable
+55,celery,Vegetable
+56,onion,Vegetable
+57,red onion,Vegetable
+58,garlic,Vegetable
+59,bell pepper,Vegetable
+60,jalapeno,Vegetable
+61,zucchini,Vegetable
+62,cucumber,Vegetable
+63,mushroom,Vegetable
+64,green beans,Vegetable
+65,corn,Vegetable
+66,peas,Vegetable
+67,potato,Vegetable
+68,sweet potato,Vegetable
+69,avocado,Vegetable
+70,lime,Produce
+71,lemon,Produce
+72,basil,Herb
+73,cilantro,Herb
+74,parsley,Herb
+75,oregano,Herb
+76,thyme,Herb
+77,ginger,Herb
+78,green onion,Vegetable
+79,cabbage,Vegetable
+80,bean sprouts,Vegetable
+81,curry powder,Spice
+82,paprika,Spice
+83,cumin,Spice
+84,chili powder,Spice
+85,italian seasoning,Spice
+86,black pepper,Spice
+87,salt,Spice
+88,teriyaki sauce,Pantry
+89,enchilada sauce,Pantry
+90,pesto,Pantry
+91,salsa,Pantry
+92,olive,Vegetable
+93,capers,Pantry
+94,artichoke hearts,Vegetable
+95,white beans,Protein
+96,farro,Grain
+97,tzatziki sauce,Pantry
+98,peanuts,Protein
+99,pork belly,Protein
+100,pork shoulder,Protein
+101,ground pork,Protein
+102,pork loin,Protein
+103,beef stew meat,Protein
+104,beef brisket,Protein
+105,white fish fillet,Protein
+106,tilapia fillet,Protein
+107,crab meat,Protein
+108,fish balls,Protein
+109,chicken wings,Protein
+110,lemongrass,Aromatics
+111,galangal,Aromatics
+112,kaffir lime leaves,Herb
+113,Thai basil,Herb
+114,holy basil,Herb
+115,Vietnamese coriander,Herb
+116,mint,Herb
+117,dill,Herb
+118,shallot,Vegetable
+119,Thai chili,Vegetable
+120,green papaya,Vegetable
+121,banana leaves,Produce
+122,tamarind paste,Pantry
+123,palm sugar,Pantry
+124,coconut cream,Pantry
+125,shrimp paste,Pantry
+126,padaek,Pantry
+127,prahok,Pantry
+128,toasted rice powder,Pantry
+129,oyster sauce,Pantry
+130,hoisin sauce,Pantry
+131,sriracha,Pantry
+132,chili garlic sauce,Pantry
+133,gochujang,Pantry
+134,miso paste,Pantry
+135,rice paper,Pantry
+136,rice vermicelli,Grain
+137,wide rice noodles,Grain
+138,glass noodles,Grain
+139,sticky rice,Grain
+140,rice flour,Grain
+141,couscous,Grain
+142,lasagna sheets,Grain
+143,pizza dough,Grain
+144,pizza sauce,Pantry
+145,heavy cream,Dairy
+146,cream cheese,Dairy
+147,ricotta cheese,Dairy
+148,sour cream,Dairy
+149,mayonnaise,Pantry
+150,mustard,Pantry
+151,ketchup,Pantry
+152,chicken bouillon,Pantry
+153,curry paste,Pantry
+154,coconut aminos,Pantry
+155,sesame seeds,Pantry
+156,pineapple,Produce
+157,tomato,Vegetable
+158,scallion,Vegetable
+159,red chili flakes,Spice
+160,cinnamon,Spice
+161,star anise,Spice
+162,five spice powder,Spice
+163,turmeric,Spice
+164,coriander powder,Spice
+165,cardamom,Spice
+166,bay leaf,Herb
+167,rosemary,Herb
+168,eggplant,Vegetable
+169,bok choy,Vegetable
+170,snow peas,Vegetable
+171,water spinach,Vegetable
+172,banana blossom,Vegetable
+173,radish,Vegetable
+174,green olives,Vegetable
+175,panko breadcrumbs,Pantry

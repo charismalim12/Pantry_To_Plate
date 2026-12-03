@@ -1,0 +1,6 @@
+ingredient_id,alias,notes
+78,scallion,Common alternate name for green onion; do not create a separate recipe requirement.
+36,all-purpose flour,Specific common name for flour.
+25,nước chấm fish sauce,Use only when the recipe's dipping sauce specifically uses fish sauce; not a substitute for padaek or prahok.
+40,khao piak rice-tapioca noodles,Recipe-style noodle name; ingredient mapping may include rice noodles and tapioca starch as separate components.
+42,"jasmine rice, cooked","Cooked rice is the prepared form; jasmine rice is a variety, not an automatic substitute in every recipe."
